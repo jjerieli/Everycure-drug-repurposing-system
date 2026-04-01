@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MiniCure — Drug Repurposing Explorer</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #0b0f1a;
+  --bg2:       #111827;
+  --bg3:       #1a2236;
+  --border:    rgba(255,255,255,0.08);
+  --border2:   rgba(255,255,255,0.14);
+  --text:      #f0f4ff;
+  --text-soft: #8b99b8;
+  --text-dim:  #4a5568;
+  --lime:      #b8ff57;
+  --violet:    #a78bfa;
+  --cyan:      #22d3ee;
+  --rose:      #fb7185;
+  --amber:     #fbbf24;
+  --serif:     'Syne', sans-serif;
+  --sans:      'Plus Jakarta Sans', system-ui, sans-serif;
+  --mono:      'JetBrains Mono', monospace;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.7;
+  min-height: 100vh;
+}
+
+/* ── NAV ── */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(11,15,26,.88);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 48px;
+  display: flex; align-items: center; gap: 12px;
+}
+.nav-logo { font-family: var(--serif); font-size: 20px; font-weight: 800; color: var(--text); letter-spacing: -.02em; }
+.nav-logo span { color: var(--lime); }
+.nav-pill {
+  background: var(--lime); color: #0b0f1a;
+  font-family: var(--mono); font-size: 10px; font-weight: 500;
+  padding: 3px 10px; border-radius: 99px; letter-spacing: .06em; text-transform: uppercase;
+}
+.nav-tag { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--text-dim); }
+
+/* ── HERO ── */
+.hero {
+  position: relative; max-width: 860px; margin: 0 auto; padding: 100px 40px 72px; z-index: 1;
+  animation: rise .6s ease both;
+}
+.orb1, .orb2 {
+  position: absolute; border-radius: 50%; filter: blur(90px); pointer-events: none; z-index: -1;
+}
+.orb1 { width: 420px; height: 420px; background: rgba(167,139,250,.2); top: -80px; left: -100px; }
+.orb2 { width: 320px; height: 320px; background: rgba(184,255,87,.15); bottom: 0; right: -40px; }
+
+.hero-eyebrow {
+  font-family: var(--mono); font-size: 11px; letter-spacing: .15em;
+  text-transform: uppercase; color: var(--lime); margin-bottom: 24px;
+  display: flex; align-items: center; gap: 10px;
+}
+.hero-eyebrow::before {
+  content: ''; display: inline-block; width: 28px; height: 2px;
+  background: var(--lime); border-radius: 2px;
+}
+h1 {
+  font-family: var(--serif); font-size: clamp(2.8rem, 6vw, 4.4rem);
+  font-weight: 800; line-height: 1.05; letter-spacing: -.03em;
+  color: var(--text); margin-bottom: 32px;
+}
+h1 .ac-lime   { color: var(--lime); }
+h1 .ac-violet { color: var(--violet); }
+.hero-desc { font-size: 18px; color: var(--text-soft); max-width: 580px; line-height: 1.8; }
+
+/* ── WRAP + SECTION ── */
+.wrap {
+  max-width: 860px; margin: 0 auto; padding: 0 40px 80px;
+  position: relative; z-index: 1;
+  animation: rise .6s ease both;
+}
+.wrap:nth-of-type(2) { animation-delay: .1s; }
+.wrap:nth-of-type(3) { animation-delay: .18s; }
+.wrap:nth-of-type(4) { animation-delay: .26s; }
+.wrap:nth-of-type(5) { animation-delay: .32s; }
+
+.section-label {
+  font-family: var(--mono); font-size: 10px; letter-spacing: .18em;
+  text-transform: uppercase; color: var(--text-dim); margin-bottom: 14px;
+}
+h2 {
+  font-family: var(--serif); font-size: clamp(1.7rem, 3.5vw, 2.3rem);
+  font-weight: 700; letter-spacing: -.025em; color: var(--text);
+  margin-bottom: 18px; line-height: 1.2;
+}
+p { color: var(--text-soft); margin-bottom: 14px; }
+
+/* ── DIVIDER ── */
+.divider {
+  max-width: 860px; margin: 0 auto 64px; padding: 0 40px;
+  border: none; border-top: 1px solid var(--border);
+}
+
+/* ── STEPS ── */
+.steps { display: grid; gap: 12px; margin-top: 24px; }
+.step {
+  display: grid; grid-template-columns: 56px 1fr; gap: 20px;
+  align-items: start; background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 16px; padding: 24px 28px;
+  transition: border-color .25s, transform .25s; cursor: default;
+}
+.step:hover { transform: translateX(5px); }
+.step:nth-child(1):hover { border-color: var(--lime); }
+.step:nth-child(2):hover { border-color: var(--violet); }
+.step:nth-child(3):hover { border-color: var(--cyan); }
+.step:nth-child(4):hover { border-color: var(--rose); }
+.step-num {
+  font-family: var(--serif); font-size: 2.4rem; font-weight: 800;
+  line-height: 1; padding-top: 2px;
+}
+.step:nth-child(1) .step-num { color: rgba(184,255,87,.28); }
+.step:nth-child(2) .step-num { color: rgba(167,139,250,.28); }
+.step:nth-child(3) .step-num { color: rgba(34,211,238,.28); }
+.step:nth-child(4) .step-num { color: rgba(251,113,133,.28); }
+.step h3 { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 7px; }
+.step p  { font-size: 14px; color: var(--text-soft); margin: 0; }
+
+/* ── DATA GRID ── */
+.data-grid {
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-top: 24px;
+}
+@media(max-width:600px) { .data-grid { grid-template-columns: 1fr; } }
+.data-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 16px; padding: 22px;
+}
+.data-card:nth-child(1) { border-top: 3px solid var(--amber); }
+.data-card:nth-child(2) { border-top: 3px solid var(--cyan); }
+.data-card:nth-child(3) { border-top: 3px solid var(--lime); }
+.data-card-label {
+  font-family: var(--mono); font-size: 10px; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--text-dim); margin-bottom: 16px;
+}
+.data-card ul { list-style: none; }
+.data-card li {
+  font-size: 13px; color: var(--text-soft); padding: 6px 0;
+  border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px;
+}
+.data-card li:last-child { border-bottom: none; }
+.dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.dot-drug    { background: var(--amber); }
+.dot-target  { background: var(--cyan); }
+.dot-disease { background: var(--lime); box-shadow: 0 0 6px var(--lime); }
+
+/* ── MATCH CARDS ── */
+.matches { display: grid; gap: 14px; margin-top: 24px; }
+.match-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 18px; overflow: hidden;
+  transition: border-color .25s, box-shadow .25s;
+}
+.match-card:hover { border-color: var(--border2); box-shadow: 0 8px 40px rgba(0,0,0,.45); }
+.match-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 24px 14px; border-bottom: 1px solid var(--border);
+  flex-wrap: wrap; gap: 12px; background: var(--bg3);
+}
+.drug-name {
+  font-family: var(--serif); font-size: 1.25rem; font-weight: 700;
+  letter-spacing: -.02em; color: var(--text);
+}
+.score-badge {
+  display: flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,.05); border: 1px solid var(--border);
+  border-radius: 99px; padding: 5px 12px 5px 8px;
+}
+.score-pips { display: flex; gap: 5px; }
+.pip { width: 9px; height: 9px; border-radius: 50%; background: var(--border2); }
+.pip.on { background: var(--lime); box-shadow: 0 0 7px var(--lime); }
+.score-text { font-family: var(--mono); font-size: 11px; color: var(--text-soft); }
+.match-body { padding: 16px 24px 20px; }
+.match-row {
+  display: grid; grid-template-columns: 150px 1fr; gap: 12px;
+  padding: 8px 0; border-bottom: 1px solid var(--border); align-items: baseline;
+}
+.match-row:last-child { border-bottom: none; }
+.match-key {
+  font-family: var(--mono); font-size: 10px; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--text-dim); padding-top: 3px;
+}
+.match-val { color: var(--text-soft); font-size: 14px; }
+.tag {
+  display: inline-block; font-size: 12px; font-family: var(--mono);
+  padding: 3px 10px; border-radius: 99px; margin: 2px 4px 2px 0; font-weight: 500;
+}
+.tag-known  { background: rgba(251,191,36,.12); color: var(--amber); border: 1px solid rgba(251,191,36,.22); }
+.tag-new    { background: rgba(184,255,87,.12);  color: var(--lime);  border: 1px solid rgba(184,255,87,.25); }
+.tag-target { background: rgba(34,211,238,.1);   color: var(--cyan);  border: 1px solid rgba(34,211,238,.2); }
+.explanation-box {
+  margin-top: 14px; background: rgba(167,139,250,.07);
+  border-left: 3px solid var(--violet); border-radius: 0 10px 10px 0;
+  padding: 12px 16px; font-size: 13px; color: var(--text-soft);
+  font-style: italic; line-height: 1.65;
+}
+.real-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(184,255,87,.1); border: 1px solid rgba(184,255,87,.25);
+  border-radius: 8px; padding: 5px 12px;
+  font-family: var(--mono); font-size: 11px; color: var(--lime);
+  margin-bottom: 10px; letter-spacing: .04em;
+}
+.real-tag::before {
+  content: ''; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--lime); box-shadow: 0 0 8px var(--lime); flex-shrink: 0;
+}
+
+/* ── DISCLAIMER ── */
+.disclaimer-box {
+  background: rgba(251,191,36,.06); border: 1px solid rgba(251,191,36,.2);
+  border-radius: 14px; padding: 22px 26px;
+}
+.disclaimer-box p { font-size: 13px; color: rgba(251,191,36,.75); margin: 0; line-height: 1.7; }
+.disclaimer-box strong { color: var(--amber); }
+
+/* ── FOOTER ── */
+footer {
+  border-top: 1px solid var(--border); padding: 28px 48px;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 10px; position: relative; z-index: 1;
+}
+footer p { font-family: var(--mono); font-size: 12px; color: var(--text-dim); margin: 0; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(22px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-logo">Mini<span>Cure</span></span>
+  <span class="nav-pill">Rx</span>
+  <span class="nav-tag">v1.0 &nbsp;·&nbsp; Educational</span>
+</nav>
+
+<div class="hero">
+  <div class="orb1"></div>
+  <div class="orb2"></div>
+  <p class="hero-eyebrow">Drug Repurposing Explorer</p>
+  <h1>Could an old drug<br>treat a <span class="ac-lime">new</span> <span class="ac-violet">disease?</span></h1>
+  <p class="hero-desc">MiniCure is a beginner-friendly model of how systems like EveryCure work. It scans a database of drugs, diseases, and biological targets — and surfaces connections that scientists might want to investigate.</p>
+</div>
+
+<hr class="divider">
+<div class="wrap">
+  <p class="section-label">How it works</p>
+  <h2>Three pieces of data. One big idea.</h2>
+  <p>The system stores three simple facts about each drug and disease, then looks for overlaps between them.</p>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div>
+        <h3>Map drugs to the diseases they already treat</h3>
+        <p>Metformin is approved for Type 2 Diabetes. Aspirin is approved for Heart Disease and Inflammation. These are the known, established uses we start with.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div>
+        <h3>Map drugs to the biological targets they affect</h3>
+        <p>A biological target is a protein or pathway in the body the drug interacts with. Metformin affects AMPK and mTOR. Aspirin affects COX-1, COX-2, and NF-kB.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div>
+        <h3>Map diseases to the biological targets that drive them</h3>
+        <p>Scientists have discovered which targets are involved in each disease. Alzheimer's is linked to mTOR, AMPK, and NF-kB. Cancer is linked to mTOR, NF-kB, PDGFR, and KIT.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div>
+        <h3>Find the shared targets — that is the match</h3>
+        <p>If a drug affects a target that is also linked to a disease it does not already treat, the system flags it as a repurposing candidate. More shared targets = higher score = stronger signal.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+<div class="wrap">
+  <p class="section-label">The database</p>
+  <h2>Six drugs. Nine diseases. Ten targets.</h2>
+  <p>Each column below is one of the three Python dictionaries from the code.</p>
+  <div class="data-grid">
+    <div class="data-card">
+      <p class="data-card-label">Drugs in the system</p>
+      <ul>
+        <li><span class="dot dot-drug"></span>Metformin</li>
+        <li><span class="dot dot-drug"></span>Aspirin</li>
+        <li><span class="dot dot-drug"></span>Rapamycin</li>
+        <li><span class="dot dot-drug"></span>Imatinib</li>
+        <li><span class="dot dot-drug"></span>Dexamethasone</li>
+        <li><span class="dot dot-drug"></span>Lithium</li>
+      </ul>
+    </div>
+    <div class="data-card">
+      <p class="data-card-label">Biological targets</p>
+      <ul>
+        <li><span class="dot dot-target"></span>AMPK</li>
+        <li><span class="dot dot-target"></span>mTOR</li>
+        <li><span class="dot dot-target"></span>COX-1 / COX-2</li>
+        <li><span class="dot dot-target"></span>NF-kB</li>
+        <li><span class="dot dot-target"></span>BCR-ABL</li>
+        <li><span class="dot dot-target"></span>PDGFR / KIT</li>
+        <li><span class="dot dot-target"></span>Glucocorticoid R.</li>
+        <li><span class="dot dot-target"></span>GSK-3</li>
+      </ul>
+    </div>
+    <div class="data-card">
+      <p class="data-card-label">Diseases tracked</p>
+      <ul>
+        <li><span class="dot dot-disease"></span>Type 2 Diabetes</li>
+        <li><span class="dot dot-disease"></span>Heart Disease</li>
+        <li><span class="dot dot-disease"></span>Inflammation</li>
+        <li><span class="dot dot-disease"></span>Cancer</li>
+        <li><span class="dot dot-disease"></span>Alzheimer's</li>
+        <li><span class="dot dot-disease"></span>COVID-19</li>
+        <li><span class="dot dot-disease"></span>Asthma</li>
+        <li><span class="dot dot-disease"></span>Parkinson's</li>
+        <li><span class="dot dot-disease"></span>CML</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+<div class="wrap">
+  <p class="section-label">Example output</p>
+  <h2>Top repurposing candidates</h2>
+  <p>The matches with the highest scores — drug-disease pairs sharing the most biological targets. Score 2 means two shared targets, a stronger signal than score 1.</p>
+  <div class="matches">
+
+    <div class="match-card">
+      <div class="match-header">
+        <span class="drug-name">Metformin</span>
+        <div class="score-badge">
+          <div class="score-pips"><div class="pip on"></div><div class="pip on"></div><div class="pip"></div></div>
+          <span class="score-text">Score 2</span>
+        </div>
+      </div>
+      <div class="match-body">
+        <div class="match-row"><span class="match-key">Currently treats</span><span class="match-val"><span class="tag tag-known">Type 2 Diabetes</span></span></div>
+        <div class="match-row"><span class="match-key">May help with</span><span class="match-val"><span class="tag tag-new">Alzheimer's</span></span></div>
+        <div class="match-row"><span class="match-key">Shared targets</span><span class="match-val"><span class="tag tag-target">AMPK</span><span class="tag tag-target">mTOR</span></span></div>
+        <div class="explanation-box">Metformin may help treat Alzheimer's because both are connected through the biological targets AMPK and mTOR.</div>
+      </div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-header">
+        <span class="drug-name">Lithium</span>
+        <div class="score-badge">
+          <div class="score-pips"><div class="pip on"></div><div class="pip on"></div><div class="pip"></div></div>
+          <span class="score-text">Score 2</span>
+        </div>
+      </div>
+      <div class="match-body">
+        <div class="match-row"><span class="match-key">Currently treats</span><span class="match-val"><span class="tag tag-known">Bipolar Disorder</span></span></div>
+        <div class="match-row"><span class="match-key">May help with</span><span class="match-val"><span class="tag tag-new">Parkinson's</span></span></div>
+        <div class="match-row"><span class="match-key">Shared targets</span><span class="match-val"><span class="tag tag-target">GSK-3</span><span class="tag tag-target">mTOR</span></span></div>
+        <div class="explanation-box">Lithium may help treat Parkinson's because both are connected through the biological targets GSK-3 and mTOR.</div>
+      </div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-header">
+        <span class="drug-name">Dexamethasone</span>
+        <div class="score-badge">
+          <div class="score-pips"><div class="pip on"></div><div class="pip on"></div><div class="pip"></div></div>
+          <span class="score-text">Score 2</span>
+        </div>
+      </div>
+      <div class="match-body">
+        <div class="match-row"><span class="match-key">Currently treats</span><span class="match-val"><span class="tag tag-known">Inflammation</span><span class="tag tag-known">Asthma</span></span></div>
+        <div class="match-row"><span class="match-key">May help with</span><span class="match-val"><span class="tag tag-new">COVID-19</span></span></div>
+        <div class="match-row"><span class="match-key">Shared targets</span><span class="match-val"><span class="tag tag-target">Glucocorticoid R.</span><span class="tag tag-target">NF-kB</span></span></div>
+        <div class="real-tag">This one turned out to be real</div>
+        <div class="explanation-box">Dexamethasone may help treat COVID-19 because both are connected through the Glucocorticoid Receptor and NF-kB — and this match was confirmed in real life. Dexamethasone became one of the first drugs proven to reduce COVID-19 deaths in 2020.</div>
+      </div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-header">
+        <span class="drug-name">Imatinib</span>
+        <div class="score-badge">
+          <div class="score-pips"><div class="pip on"></div><div class="pip on"></div><div class="pip"></div></div>
+          <span class="score-text">Score 2</span>
+        </div>
+      </div>
+      <div class="match-body">
+        <div class="match-row"><span class="match-key">Currently treats</span><span class="match-val"><span class="tag tag-known">Chronic Myeloid Leukemia</span></span></div>
+        <div class="match-row"><span class="match-key">May help with</span><span class="match-val"><span class="tag tag-new">Cancer</span></span></div>
+        <div class="match-row"><span class="match-key">Shared targets</span><span class="match-val"><span class="tag tag-target">PDGFR</span><span class="tag tag-target">KIT</span></span></div>
+        <div class="explanation-box">Imatinib may help treat other cancers because both are connected through PDGFR and KIT. In practice, Imatinib has been approved for several additional cancer types beyond CML.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<hr class="divider">
+<div class="wrap">
+  <div class="disclaimer-box">
+    <p><strong>Important note:</strong> MiniCure is an educational demonstration only. The matches it finds are starting points for investigation, not medical advice. Every repurposing candidate requires laboratory experiments, animal studies, and clinical trials before it can ever be approved for human use. Always consult a qualified medical professional for health decisions.</p>
+  </div>
+</div>
+
+<footer>
+  <p>MiniCure &nbsp;·&nbsp; Built with Python + plain HTML</p>
+  <p>Inspired by the EveryCure project</p>
+</footer>
+
+</body>
+</html>
